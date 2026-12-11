@@ -47,6 +47,7 @@
     <string name="zoom_mode_slider">SLIDER</string>
     <string name="currency_preference">⚙  Currency display: %1$s</string>
     <string name="currency_both">EUR + USD</string>
+    <string name="currency_both_usd_first">USD + EUR</string>
     <string name="widget_setup_progress">₿  Bitcoin Ticker\n\nSetting up widget …</string>
     <string name="widget_setup_ready">₿  Bitcoin Ticker\n\nWidget is ready.</string>
     <string name="widget_setup_offline">₿  Bitcoin Ticker\n\nWidget added. The price will appear when connected.</string>

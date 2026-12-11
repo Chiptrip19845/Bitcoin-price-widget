@@ -63,7 +63,7 @@ final class WidgetRenderer {
 
                 views.setTextViewText(R.id.price_eur, ChartCurrency.EUR.format(eur));
                 views.setTextViewText(R.id.price_usd, ChartCurrency.USD.format(usd));
-                setChange(views, currencyPreference == CurrencyPreference.USD
+                setChange(views, currencyPreference.primary() == ChartCurrency.USD
                         ? changeUsd : changeEur);
                 views.setTextViewText(R.id.range_eur,
                         formatRange(context, highEur, lowEur));
