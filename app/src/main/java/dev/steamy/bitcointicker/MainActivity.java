@@ -83,9 +83,7 @@ public final class MainActivity extends Activity {
         SharedPreferences prefs = getSharedPreferences(PriceUpdater.PREFS, Context.MODE_PRIVATE);
         currencyPreference = CurrencyPreference.fromStored(
                 prefs.getString(PriceUpdater.CURRENCY_PREFERENCE, null));
-        if (currencyPreference == CurrencyPreference.USD) {
-            selectedCurrency = ChartCurrency.USD;
-        }
+        selectedCurrency = currencyPreference.primary();
         getWindow().setStatusBarColor(BACKGROUND);
         getWindow().setNavigationBarColor(BACKGROUND);
         getWindow().getDecorView().setSystemUiVisibility(0);
@@ -218,7 +216,7 @@ public final class MainActivity extends Activity {
         labelRow.addView(marketPairText, new LinearLayout.LayoutParams(0,
                 LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
         currencySelector = buildCurrencySelector();
-        currencySelector.setVisibility(currencyPreference == CurrencyPreference.BOTH
+        currencySelector.setVisibility(currencyPreference.showsBoth()
                 ? View.VISIBLE : View.GONE);
         labelRow.addView(currencySelector);
         card.addView(labelRow);
@@ -239,7 +237,7 @@ public final class MainActivity extends Activity {
                 ? ChartCurrency.USD : ChartCurrency.EUR;
         alternatePriceText = text(getString(R.string.empty_alternate_price, alternate.code),
                 11, TEXT_MUTED, Typeface.BOLD);
-        alternatePriceText.setVisibility(currencyPreference == CurrencyPreference.BOTH
+        alternatePriceText.setVisibility(currencyPreference.showsBoth()
                 ? View.VISIBLE : View.GONE);
         LinearLayout.LayoutParams alternateParams = wrapWrap();
         alternateParams.topMargin = dp(7);
@@ -488,8 +486,8 @@ public final class MainActivity extends Activity {
     }
 
     private void selectCurrency(ChartCurrency currency) {
-        if (currencyPreference != CurrencyPreference.BOTH
-                && !currencyPreference.name().equals(currency.name())) return;
+        if (!currencyPreference.showsBoth()
+                && currencyPreference.primary() != currency) return;
         if (selectedCurrency == currency) return;
         selectedCurrency = currency;
         marketPairText.setText(getString(R.string.market_pair, currency.code));
@@ -516,17 +514,15 @@ public final class MainActivity extends Activity {
             currencyPreferenceText.setText(currencyPreferenceLabel());
         }
         if (currencySelector != null) {
-            currencySelector.setVisibility(preference == CurrencyPreference.BOTH
+            currencySelector.setVisibility(preference.showsBoth()
                     ? View.VISIBLE : View.GONE);
         }
         if (alternatePriceText != null) {
-            alternatePriceText.setVisibility(preference == CurrencyPreference.BOTH
+            alternatePriceText.setVisibility(preference.showsBoth()
                     ? View.VISIBLE : View.GONE);
         }
 
-        ChartCurrency target = preference == CurrencyPreference.USD
-                ? ChartCurrency.USD : preference == CurrencyPreference.EUR
-                ? ChartCurrency.EUR : selectedCurrency;
+        ChartCurrency target = preference.primary();
         if (target != selectedCurrency) {
             selectedCurrency = target;
             marketPairText.setText(getString(R.string.market_pair, target.code));
@@ -550,8 +546,17 @@ public final class MainActivity extends Activity {
     }
 
     private String currencyPreferenceLabel() {
-        String value = currencyPreference == CurrencyPreference.BOTH
-                ? getString(R.string.currency_both) : currencyPreference.name();
+        String value;
+        switch (currencyPreference) {
+            case BOTH:
+                value = getString(R.string.currency_both);
+                break;
+            case BOTH_USD_FIRST:
+                value = getString(R.string.currency_both_usd_first);
+                break;
+            default:
+                value = currencyPreference.name();
+        }
         return getString(R.string.currency_preference, value);
     }
 
